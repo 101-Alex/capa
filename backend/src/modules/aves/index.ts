@@ -1,13 +1,12 @@
-﻿import { ModuleRepository } from '../../repositories/ModuleRepository.js';
-
-export interface Ave {
-  nombre: string;
-  especie: string;
-  habitat: string;
-  alimentacion: string;
-}
+import { ModuleRepository } from '../../repositories/ModuleRepository.js';
+import { AvesService } from './service.js';
+import type { Ave, CreateAveInput, UpdateAveInput } from './types.js';
 
 export const avesRepository = new ModuleRepository<Ave>({
   modulo: 'aves',
   autor: 'CANEK'
 });
+
+export const avesService = new AvesService(avesRepository);
+
+export type { Ave, CreateAveInput, UpdateAveInput } from './types.js';
