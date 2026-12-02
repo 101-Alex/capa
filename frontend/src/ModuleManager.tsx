@@ -1,11 +1,15 @@
-﻿import { useEffect, useState, type FormEvent } from 'react';
+﻿
+import { useEffect, useState, type FormEvent } from 'react';
 
 type ModuleKey = 'aves' | 'comida' | 'anime';
 
 interface FieldConfig {
   key: string;
   label: string;
-  type?: 'text' | 'number' | 'list';
+  type?: 'text' | 'number' | 'list' | 'select';
+  options?: string[];
+  min?: number;
+  step?: number;
 }
 
 interface ModuleConfig {
@@ -33,9 +37,35 @@ const moduleConfigs: Record<ModuleKey, ModuleConfig> = {
     title: 'Comida',
     fields: [
       { key: 'nombre', label: 'Nombre' },
-      { key: 'categoria', label: 'Categoría' },
+      {
+        key: 'categoria',
+        label: 'Categoría',
+        type: 'select',
+        options: ['desayuno', 'comida', 'cena', 'postre']
+      },
       { key: 'ingredientes', label: 'Ingredientes', type: 'list' },
-      { key: 'origen', label: 'Origen' }
+      { key: 'descripcion', label: 'Descripción' },
+      {
+        key: 'tiempoPreparacion',
+        label: 'Tiempo de preparación (minutos)',
+        type: 'number',
+        min: 1,
+        step: 1
+      },
+      {
+        key: 'dificultad',
+        label: 'Dificultad',
+        type: 'select',
+        options: ['facil', 'media', 'dificil']
+      },
+      {
+        key: 'precio',
+        label: 'Precio',
+        type: 'number',
+        min: 0,
+        step: 0.01
+      },
+      { key: 'paisOrigen', label: 'País de origen' }
     ]
   },
   anime: {
@@ -96,20 +126,17 @@ export default function ModuleManager({ module }: Props) {
     }
   }
 
- useEffect(() => {
+  useEffect(() => {
     setValues({});
     setEditingId(null);
     setMessage('');
 
-    // Carga inicial
     loadRecords();
 
-    // Sincronización automática cada 5 segundos
     const intervalId = window.setInterval(() => {
       loadRecords(true);
     }, 5000);
 
-    // Detener la sincronización al salir del módulo
     return () => {
       window.clearInterval(intervalId);
     };
@@ -176,11 +203,15 @@ export default function ModuleManager({ module }: Props) {
       );
 
       if (!response.ok) {
-        throw new Error('No fue posible guardar el registro.');
+        const result = await response.json().catch(() => null);
+        throw new Error(
+          result?.mensaje ?? 'No fue posible guardar el registro.'
+        );
       }
 
+      const wasEditing = Boolean(editingId);
       resetForm();
-      setMessage(editingId ? 'Registro actualizado.' : 'Registro creado.');
+      setMessage(wasEditing ? 'Registro actualizado.' : 'Registro creado.');
       await loadRecords();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al guardar.');
@@ -190,7 +221,7 @@ export default function ModuleManager({ module }: Props) {
   }
 
   async function deleteRecord(id: string) {
-    if (!window.confirm('¿Seguro que deseas eliminar este registro?')) {
+    if (!window.confirm('¿Seguro que deseas eliminar el registro?')) {
       return;
     }
 
@@ -240,29 +271,56 @@ export default function ModuleManager({ module }: Props) {
           {config.fields.map((field) => (
             <label key={field.key}>
               {field.label}
-              <input
-                type={field.type === 'number' ? 'number' : 'text'}
-                required
-                value={values[field.key] ?? ''}
-                onChange={(event) =>
-                  setValues((previous) => ({
-                    ...previous,
-                    [field.key]: event.target.value
-                  }))
-                }
-                placeholder={
-                  field.type === 'list'
-                    ? 'Separa los valores con comas'
-                    : `Ingresa ${field.label.toLowerCase()}`
-                }
-              />
+
+              {field.type === 'select' ? (
+                <select
+                  required
+                  value={values[field.key] ?? ''}
+                  onChange={(event) =>
+                    setValues((previous) => ({
+                      ...previous,
+                      [field.key]: event.target.value
+                    }))
+                  }
+                >
+                  <option value="">Selecciona una opción</option>
+                  {field.options?.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type={field.type === 'number' ? 'number' : 'text'}
+                  required
+                  min={field.min}
+                  step={field.step}
+                  value={values[field.key] ?? ''}
+                  onChange={(event) =>
+                    setValues((previous) => ({
+                      ...previous,
+                      [field.key]: event.target.value
+                    }))
+                  }
+                  placeholder={
+                    field.type === 'list'
+                      ? 'Separa los valores con comas'
+                      : `Ingresa ${field.label.toLowerCase()}`
+                  }
+                />
+              )}
             </label>
           ))}
         </div>
 
         <div className="movie-actions">
           <button className="save-button" type="submit" disabled={saving}>
-            {saving ? 'Guardando...' : editingId ? 'Guardar cambios' : 'Registrar'}
+            {saving
+              ? 'Guardando...'
+              : editingId
+                ? 'Guardar cambios'
+                : 'Registrar'}
           </button>
 
           {editingId && (
