@@ -1,3 +1,4 @@
+import ModuleManager from './ModuleManager';
 import { useEffect, useState, type FormEvent } from 'react'
 import './App.css'
 
@@ -87,35 +88,54 @@ function App() {
     plataformas: '',
   })
 
+
   useEffect(() => {
-    if (activeModule !== 'peliculas') return
+    if (activeModule !== 'peliculas') return;
 
-    const cargarPeliculas = async () => {
+    const cargarPeliculas = async (silencioso = false) => {
       try {
-        setLoading(true)
-        setError('')
-
-        const response = await fetch('/api/peliculas')
-
-        if (!response.ok) {
-          throw new Error('No se pudieron consultar las películas.')
+        if (!silencioso) {
+          setLoading(true);
+          setError('');
         }
 
-        const data: Pelicula[] = await response.json()
-        setPeliculas(data)
-      } catch (err) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : 'Ocurrió un error al conectar con el servidor.',
-        )
-      } finally {
-        setLoading(false)
-      }
-    }
+        const response = await fetch('/api/peliculas');
 
-    cargarPeliculas()
-  }, [activeModule])
+        if (!response.ok) {
+          throw new Error('No se pudieron consultar las películas.');
+        }
+
+        const data: Pelicula[] = await response.json();
+        setPeliculas(data);
+      } catch (err) {
+        if (!silencioso) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : 'Ocurrió un error al conectar con el servidor.',
+          );
+        }
+      } finally {
+        if (!silencioso) {
+          setLoading(false);
+        }
+      }
+    };
+
+    // Carga inicial
+    cargarPeliculas();
+
+    // Consultar cambios cada 5 segundos
+    const intervalo = window.setInterval(() => {
+      cargarPeliculas(true);
+    }, 5000);
+
+    // Detener consultas al salir de Películas
+    return () => {
+      window.clearInterval(intervalo);
+    };
+  }, [activeModule]);
+
 
   const limpiarFormulario = () => {
     setFormulario({
@@ -668,17 +688,8 @@ function App() {
                 </div>
               </div>
             ) : (
-              <div className="coming-soon">
-                <span>🚧</span>
-                <h3>Área de trabajo del módulo</h3>
-                <p>
-                  La interfaz de este módulo está preparada.
-                  Aquí se incorporarán las funciones de consulta,
-                  registro, edición y eliminación de información.
-                </p>
-                <small>En desarrollo</small>
-              </div>
-            )}
+              <ModuleManager module={activeModule!} />
+             )}
           </section>
         ) : (
           <section className="dashboard">
