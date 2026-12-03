@@ -1,0 +1,119 @@
+/* Estilos exclusivos del módulo Aves (AvesPanel).
+   Se agregan sin modificar App.css para mantener intactos los estilos compartidos. */
+
+.image-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.image-row input[type='file'] {
+  font-size: 0.85rem;
+}
+
+.image-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.image-preview img {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 2px solid var(--border, #d8dee9);
+}
+
+/* Tarjetas de aves con miniatura */
+.ave-card {
+  flex-direction: column;
+}
+
+.ave-thumb {
+  width: 100%;
+  height: 150px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #eef2f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ave-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ave-thumb .movie-card-icon {
+  font-size: 2.5rem;
+}
+
+/* Galería de 10 aves de Campeche */
+.aves-gallery-heading {
+  margin-top: 2.5rem;
+}
+
+.aves-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 1rem;
+}
+
+.gallery-card {
+  margin: 0;
+  background: #fff;
+  border: 1px solid #e3e8ef;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gallery-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+}
+
+.gallery-card img {
+  display: block;
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  background: #eef2f7;
+}
+
+.gallery-card figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.9rem 0.9rem;
+}
+
+.gallery-card figcaption strong {
+  font-size: 0.95rem;
+  color: #0f172a;
+}
+
+.gallery-card figcaption em {
+  font-size: 0.8rem;
+  color: #2f855a;
+  font-style: italic;
+}
+
+.gallery-card figcaption span {
+  font-size: 0.78rem;
+  color: #64748b;
+  line-height: 1.35;
+}
+
+.gallery-credits {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  color: #94a3b8;
+  text-align: center;
+}

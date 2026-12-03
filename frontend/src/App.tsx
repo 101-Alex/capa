@@ -1,4 +1,5 @@
 import ModuleManager from './ModuleManager';
+import AvesPanel from './AvesPanel';
 import { useEffect, useState, type FormEvent } from 'react'
 import './App.css'
 
@@ -687,6 +688,8 @@ function App() {
                   ))}
                 </div>
               </div>
+            ) : activeModule === 'aves' ? (
+              <AvesPanel />
             ) : (
               <ModuleManager module={activeModule!} />
              )}
